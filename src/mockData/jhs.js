@@ -654,7 +654,7 @@ const jhs =
                 "Garbage_and_Litter": "Adequate cleanliness"
             }
         },
-        /*
+        
         {
             "type": "Feature",
             "geometry": {
@@ -3904,7 +3904,7 @@ const jhs =
             "properties": {
                 "Garbage_and_Litter": "Adequate cleanliness"
             }
-        }*/
+        }
     ]
 }
 export default jhs

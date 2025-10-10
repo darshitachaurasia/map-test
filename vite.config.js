@@ -7,8 +7,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
-  optimizeDeps: {
-    include: ["react-leaflet-heatmap-layer"]
-  }
+  
 
 })
