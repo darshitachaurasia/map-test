@@ -46,7 +46,13 @@ const RoadQualityLayer = () => {
   console.warn("Skipping invalid road:", road);
   return { road, median: null };
 }
-const line = turf.lineString(road.geometry.coordinates);
+let coords = [];
+if (road.geometry.type === "LineString") coords = road.geometry.coordinates;
+if (road.geometry.type === "MultiLineString") coords = road.geometry.coordinates.flat();
+if (!coords || coords.length < 2) return { road, median: null };
+
+const line = turf.lineString(coords);
+
 
       const rqis = [];
 
@@ -206,17 +212,35 @@ function App() {
         !road.geometry.coordinates ||
         road.geometry.coordinates.length < 2
       ) return { road, median: null };
-  
-      const line = turf.lineString(road.geometry.coordinates);
+      let coords = [];
+      if (road.geometry.type === "LineString") coords = road.geometry.coordinates;
+      if (road.geometry.type === "MultiLineString") coords = road.geometry.coordinates.flat();
+      if (!coords || coords.length < 2) return { road, median: null };
+      
+      const line = turf.lineString(coords);
+      
+    
       const rqis = [];
   
       roads_with_rqi.features.forEach((p) => {
+        if (
+          !p.geometry ||
+          !Array.isArray(p.geometry.coordinates) ||
+          p.geometry.coordinates.length < 2 ||
+          isNaN(p.geometry.coordinates[0]) ||
+          isNaN(p.geometry.coordinates[1])
+        ) {
+          console.warn("Invalid RQI point:", p);
+          return;
+        }
+      
         const pt = turf.point(p.geometry.coordinates);
         const snapped = turf.nearestPointOnLine(line, pt);
         if (snapped.properties.dist <= 0.0005) {
           rqis.push(p.properties.RQI);
         }
       });
+      
   
       const median =
         rqis.length > 0
@@ -276,7 +300,11 @@ function App() {
         }
 
         const snapLine = (coords) => {
+          if (!coords || coords.length < 2) return;
           const line = turf.lineString(coords);
+
+
+
           const snap = turf.nearestPointOnLine(line, pt, { units: "meters" });
           if (snap && snap.properties.dist < minDist) {
             minDist = snap.properties.dist;
